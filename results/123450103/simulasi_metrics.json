@@ -1,135 +1,85 @@
 {
-  "sumber_data": "C:\\Users\\ginda fajar\\workbench-workspace\\deep-learning\\Capstone-Deep-Learning-Tim-17\\proyek_kipas_simulasi\\data\\simulasi\\t17_20261104_111608",
+  "sumber_data": "C:\\Users\\ginda fajar\\workbench-workspace\\deep-learning\\Capstone-Deep-Learning-Tim-17\\data\\sesi-20261120-095538",
   "perangkat": "cpu laptop",
   "metrik": {
-    "val_rmse": 7.251117,
-    "val_mae": 5.690194,
-    "val_r2": 0.951609
+    "val_rmse": 13.118756,
+    "val_mae": 9.040232,
+    "val_r2": 0.835008
   },
-  "n_train": 1008,
-  "n_val": 216,
+  "n_train": 981,
+  "n_val": 208,
   "n_test": 0,
   "nim": "123450103",
   "jalur": "tl",
-  "seed": 3,
-  "backbone": "efficientnet_b0",
+  "seed": 1,
+  "backbone": "resnet18",
   "train_mode": "frozen",
   "temporal_type": "conv1d",
   "temporal_dim": 128,
   "head": "mlp",
   "img_size": 128,
-  "epochs": 20,
-  "batch_size": 32,
+  "epochs": 10,
+  "batch_size": 16,
   "lr": 0.001,
   "weight_decay": 0.0,
   "dropout": 0.2,
-  "parameter_total": 4565629,
-  "parameter_terlatih": 558081,
-  "latensi_ms": 272.54,
-  "onnx_kb": 759.09,
-  "durasi_detik": 520.15,
-  "epoch_terbaik": 17,
-  "val_mae_terbaik": 5.690194,
+  "parameter_total": 11439681,
+  "parameter_terlatih": 263169,
+  "latensi_ms": 359.59,
+  "onnx_kb": 129.92,
+  "durasi_detik": 1046.66,
+  "epoch_terbaik": 9,
+  "val_mae_terbaik": 9.040232,
   "riwayat": [
     {
       "epoch": 1,
-      "train_mae": 49.8437,
-      "val_mae": 35.4556
+      "train_mae": 41.0993,
+      "val_mae": 17.3108
     },
     {
       "epoch": 2,
-      "train_mae": 37.6598,
-      "val_mae": 26.2105
+      "train_mae": 16.4823,
+      "val_mae": 11.5503
     },
     {
       "epoch": 3,
-      "train_mae": 22.4206,
-      "val_mae": 24.1202
+      "train_mae": 13.7782,
+      "val_mae": 11.5262
     },
     {
       "epoch": 4,
-      "train_mae": 15.8497,
-      "val_mae": 12.6199
+      "train_mae": 12.7767,
+      "val_mae": 11.2665
     },
     {
       "epoch": 5,
-      "train_mae": 11.6655,
-      "val_mae": 15.214
+      "train_mae": 12.0384,
+      "val_mae": 11.3023
     },
     {
       "epoch": 6,
-      "train_mae": 10.4373,
-      "val_mae": 7.8811
+      "train_mae": 12.6817,
+      "val_mae": 11.7676
     },
     {
       "epoch": 7,
-      "train_mae": 10.7239,
-      "val_mae": 10.5834
+      "train_mae": 11.3057,
+      "val_mae": 10.7126
     },
     {
       "epoch": 8,
-      "train_mae": 9.5228,
-      "val_mae": 12.2913
+      "train_mae": 11.0678,
+      "val_mae": 9.0609
     },
     {
       "epoch": 9,
-      "train_mae": 9.8661,
-      "val_mae": 10.4183
+      "train_mae": 10.9365,
+      "val_mae": 9.0402
     },
     {
       "epoch": 10,
-      "train_mae": 9.4564,
-      "val_mae": 18.4651
-    },
-    {
-      "epoch": 11,
-      "train_mae": 8.7149,
-      "val_mae": 10.9039
-    },
-    {
-      "epoch": 12,
-      "train_mae": 8.2336,
-      "val_mae": 8.8661
-    },
-    {
-      "epoch": 13,
-      "train_mae": 8.2165,
-      "val_mae": 8.6282
-    },
-    {
-      "epoch": 14,
-      "train_mae": 8.2042,
-      "val_mae": 6.4126
-    },
-    {
-      "epoch": 15,
-      "train_mae": 7.6476,
-      "val_mae": 12.3152
-    },
-    {
-      "epoch": 16,
-      "train_mae": 8.2209,
-      "val_mae": 8.4078
-    },
-    {
-      "epoch": 17,
-      "train_mae": 7.5445,
-      "val_mae": 5.6902
-    },
-    {
-      "epoch": 18,
-      "train_mae": 7.2631,
-      "val_mae": 5.9195
-    },
-    {
-      "epoch": 19,
-      "train_mae": 7.803,
-      "val_mae": 7.5593
-    },
-    {
-      "epoch": 20,
-      "train_mae": 7.378,
-      "val_mae": 6.0329
+      "train_mae": 10.6953,
+      "val_mae": 9.622
     }
   ]
 }
