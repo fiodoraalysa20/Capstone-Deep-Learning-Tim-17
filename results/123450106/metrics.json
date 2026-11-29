@@ -10,5 +10,5 @@
   "model": "rnn",
   "n_val": 25,
   "n_test": 0,
-  "durasi_detik": 4.1
+  "durasi_detik": 5.1
 }

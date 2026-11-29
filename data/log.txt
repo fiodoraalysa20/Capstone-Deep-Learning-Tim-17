@@ -1,4 +1,49 @@
-2026-11-13T22:36:31.704  Sesi /home/sditeraciv/meja-uji-5v/data/tim00/sesi-20261113-223631 | tim 0 | Program harian meja (rekaman dasar) | simulasi=False
-2026-11-13T22:36:31.727  ESP32 lewat Wi-Fi: tcp://192.168.1.102:3333
-2026-11-13T22:36:31.830  Jam ESP32 tersinkron (RTT 11.9 ms)
-2026-11-13T22:39:04.447  Selesai. Data di /home/sditeraciv/meja-uji-5v/data/tim00/sesi-20261113-223631
+2026-11-20T09:55:38.874  Sesi /home/sditeraciv/meja-uji-5v/data/tim17/sesi-20261120-095538 | tim 17 | Taksiran kecepatan kipas dari video | simulasi=False
+2026-11-20T09:55:38.911  ESP32 lewat Wi-Fi: tcp://192.168.1.100:3333
+2026-11-20T09:55:38.951  kamera: /dev/v4l/by-id/usb-FEC_NYK_NEMESIS_200901010001-video-index0 MJPG 640x480, byte JPEG asli kamera
+2026-11-20T09:55:39.014  Jam ESP32 tersinkron (RTT 9.1 ms)
+2026-11-20T09:55:39.016  servo (arah kipas) disetel 0 derajat
+2026-11-20T09:56:33.533  kondisi 10/360 selesai
+2026-11-20T09:57:28.548  kondisi 20/360 selesai
+2026-11-20T09:58:23.565  kondisi 30/360 selesai
+2026-11-20T09:59:18.582  kondisi 40/360 selesai
+2026-11-20T10:00:13.598  kondisi 50/360 selesai
+2026-11-20T10:01:08.613  kondisi 60/360 selesai
+2026-11-20T10:02:03.629  kondisi 70/360 selesai
+2026-11-20T10:02:58.643  kondisi 80/360 selesai
+2026-11-20T10:03:53.658  kondisi 90/360 selesai
+2026-11-20T10:04:48.672  kondisi 100/360 selesai
+2026-11-20T10:05:43.688  kondisi 110/360 selesai
+2026-11-20T10:06:38.703  kondisi 120/360 selesai
+2026-11-20T10:07:33.721  kondisi 130/360 selesai
+2026-11-20T10:08:28.737  kondisi 140/360 selesai
+2026-11-20T10:09:23.754  kondisi 150/360 selesai
+2026-11-20T10:10:18.770  kondisi 160/360 selesai
+2026-11-20T10:11:13.787  kondisi 170/360 selesai
+2026-11-20T10:12:08.804  kondisi 180/360 selesai
+2026-11-20T10:13:03.820  kondisi 190/360 selesai
+2026-11-20T10:13:06.273  ESP32: sambungan Wi-Fi ke ESP32 putus; disambung ulang
+2026-11-20T10:13:10.420  ESP32: esp32 tersambung lagi lewat Wi-Fi tcp://192.168.1.100:3333
+2026-11-20T10:13:19.835  ESP32: antrean perintah penuh
+2026-11-20T10:13:29.849  ESP32: sambungan Wi-Fi ke ESP32 putus; disambung ulang
+2026-11-20T10:13:29.907  ESP32: esp32 tersambung lagi lewat Wi-Fi tcp://192.168.1.100:3333
+2026-11-20T10:13:58.835  kondisi 200/360 selesai
+2026-11-20T10:14:53.854  kondisi 210/360 selesai
+2026-11-20T10:15:48.870  kondisi 220/360 selesai
+2026-11-20T10:16:43.886  kondisi 230/360 selesai
+2026-11-20T10:17:38.903  kondisi 240/360 selesai
+2026-11-20T10:18:33.919  kondisi 250/360 selesai
+2026-11-20T10:19:28.936  kondisi 260/360 selesai
+2026-11-20T10:20:23.952  kondisi 270/360 selesai
+2026-11-20T10:21:18.970  kondisi 280/360 selesai
+2026-11-20T10:22:13.987  kondisi 290/360 selesai
+2026-11-20T10:23:09.004  kondisi 300/360 selesai
+2026-11-20T10:23:43.159  ESP32: sambungan Wi-Fi ke ESP32 putus; disambung ulang
+2026-11-20T10:23:48.715  ESP32: esp32 tersambung lagi lewat Wi-Fi tcp://192.168.1.100:3333
+2026-11-20T10:24:04.020  kondisi 310/360 selesai
+2026-11-20T10:24:59.037  kondisi 320/360 selesai
+2026-11-20T10:25:54.052  kondisi 330/360 selesai
+2026-11-20T10:26:49.067  kondisi 340/360 selesai
+2026-11-20T10:27:44.084  kondisi 350/360 selesai
+2026-11-20T10:28:39.099  kondisi 360/360 selesai
+2026-11-20T10:28:49.357  Selesai. Data di /home/sditeraciv/meja-uji-5v/data/tim17/sesi-20261120-095538
