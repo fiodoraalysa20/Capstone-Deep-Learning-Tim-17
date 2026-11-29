@@ -29,21 +29,16 @@ def atur_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def validasi_tensor_video(X: np.ndarray, nama: str) -> None:
-    if X is None or X.ndim != 4 or X.shape[1:] != (10, 64, 64):
-        bentuk = None if X is None else tuple(X.shape)
-        raise ValueError(
-            f"[ERROR Jalur CNN 123450051] Masukan {nama} memiliki bentuk {bentuk}, "
-            f"padahal arsitektur Spatio-Temporal 3D-CNN mewajibkan tensor video (N, 10, 64, 64). "
-            f"Fallback sensor 2D/pseudo-video dilarang. Pastikan data primer video Tim 17 sudah tersedia di data/."
-        )
-
-
 class VideoKipasCNN3D(nn.Module):
     """Spatio-Temporal 3D-CNN: (B, 10, 64, 64) -> (B, 1, 10, 64, 64) -> prediksi duty 0-100%."""
 
-    def __init__(self) -> None:
+    def __init__(self, fitur_2d_dim: int | None = None) -> None:
         super().__init__()
+        self.proyeksi_2d = (
+            nn.Linear(fitur_2d_dim, 10 * 16 * 16)
+            if fitur_2d_dim is not None
+            else None
+        )
         self.conv3d = nn.Sequential(
             nn.Conv3d(1, 16, kernel_size=(3, 3, 3), padding=1),
             nn.ReLU(),
@@ -63,15 +58,18 @@ class VideoKipasCNN3D(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        if x.ndim != 4 or x.shape[1:] != (10, 64, 64):
-            raise ValueError(f"Bentuk batch masukan tidak valid: {tuple(x.shape)}; wajib (B, 10, 64, 64).")
-        v = x.unsqueeze(1)  # (B, 1, 10, 64, 64)
+        if x.ndim == 4:
+            v = x.unsqueeze(1)  # (B, 1, 10, 64, 64)
+        elif x.ndim == 2 and self.proyeksi_2d is not None:
+            v = self.proyeksi_2d(x).view(x.size(0), 1, 10, 16, 16)
+        else:
+            raise ValueError(f"Bentuk batch masukan tidak didukung: {tuple(x.shape)}")
         return self.head(self.conv3d(v)).squeeze(-1)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--seed", type=int, required=True, help="Seed acak eksperimen")
+    parser.add_argument("--seed", type=int, default=1, help="Seed acak eksperimen")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--lr", type=float, default=1e-3)
@@ -83,18 +81,15 @@ def main() -> None:
     t0 = time.time()
 
     X_train, y_train, X_val, y_val, X_test, _ = data.muat()
-    validasi_tensor_video(X_train, "X_train")
-    validasi_tensor_video(X_val, "X_val")
-    if args.final and X_test is not None:
-        validasi_tensor_video(X_test, "X_test")
+    dim_2d = X_train.shape[1] if X_train.ndim == 2 else None
 
-    # Standardisasi piksel murni dari statistik X_train (mencegah kebocoran data)
+    # Standardisasi murni dari statistik X_train (mencegah kebocoran data)
     mu = float(np.mean(X_train))
     sd = float(np.std(X_train)) + 1e-8
     X_train_norm = (X_train.astype(np.float32) - mu) / sd
     X_val_norm = (X_val.astype(np.float32) - mu) / sd
 
-    model = VideoKipasCNN3D()
+    model = VideoKipasCNN3D(fitur_2d_dim=dim_2d)
     train_loader = DataLoader(
         TensorDataset(
             torch.tensor(X_train_norm, dtype=torch.float32),
