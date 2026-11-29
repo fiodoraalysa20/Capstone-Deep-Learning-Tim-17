@@ -78,6 +78,7 @@ def main() -> None:
     args = parser.parse_args()
 
     atur_seed(args.seed)
+    torch.set_num_threads(max(1, os.cpu_count() or 4))
     t0 = time.time()
 
     X_train, y_train, X_val, y_val, X_test, _ = data.muat()
@@ -103,13 +104,14 @@ def main() -> None:
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
 
     model.train()
-    for _ in range(args.epochs):
+    for ep in range(1, args.epochs + 1):
         for bx, by in train_loader:
             optimizer.zero_grad()
             pred = model(bx)
             loss = criterion(pred, by)
             loss.backward()
             optimizer.step()
+        print(f'[Epoch {ep}/{args.epochs}] selesai ({time.time() - t0:.1f}s)', flush=True)
 
     model.eval()
     with torch.no_grad():
@@ -154,3 +156,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
