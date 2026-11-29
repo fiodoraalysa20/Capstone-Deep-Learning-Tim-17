@@ -1,0 +1,137 @@
+{
+  "timestamp": "2026-11-29T22:19:18",
+  "mode_evaluasi": "simulasi",
+  "sumber_data": "C:\\Users\\ginda fajar\\workbench-workspace\\deep-learning\\Capstone-Deep-Learning-Tim-17\\proyek_kipas_simulasi\\data\\simulasi\\t17_20261104_111608",
+  "perangkat": "cpu laptop",
+  "metrik": {
+    "val_rmse": 6.812465,
+    "val_mae": 5.045686,
+    "val_r2": 0.957286
+  },
+  "n_train": 1008,
+  "n_val": 216,
+  "n_test": 0,
+  "nim": "123450103",
+  "jalur": "tl",
+  "seed": 2,
+  "backbone": "efficientnet_b0",
+  "train_mode": "frozen",
+  "temporal_type": "conv1d",
+  "temporal_dim": 128,
+  "head": "mlp",
+  "img_size": 128,
+  "epochs": 20,
+  "batch_size": 32,
+  "lr": 0.001,
+  "weight_decay": 0.0,
+  "dropout": 0.2,
+  "parameter_total": 4565629,
+  "parameter_terlatih": 558081,
+  "latensi_ms": 298.83,
+  "onnx_kb": 759.09,
+  "durasi_detik": 466.35,
+  "epoch_terbaik": 12,
+  "val_mae_terbaik": 5.045686,
+  "riwayat": [
+    {
+      "epoch": 1,
+      "train_mae": 50.3905,
+      "val_mae": 36.3898
+    },
+    {
+      "epoch": 2,
+      "train_mae": 39.7635,
+      "val_mae": 28.0459
+    },
+    {
+      "epoch": 3,
+      "train_mae": 23.6288,
+      "val_mae": 23.0566
+    },
+    {
+      "epoch": 4,
+      "train_mae": 13.7721,
+      "val_mae": 15.1963
+    },
+    {
+      "epoch": 5,
+      "train_mae": 13.0422,
+      "val_mae": 11.2684
+    },
+    {
+      "epoch": 6,
+      "train_mae": 10.5156,
+      "val_mae": 11.0069
+    },
+    {
+      "epoch": 7,
+      "train_mae": 9.9564,
+      "val_mae": 13.2117
+    },
+    {
+      "epoch": 8,
+      "train_mae": 9.4512,
+      "val_mae": 14.2404
+    },
+    {
+      "epoch": 9,
+      "train_mae": 9.256,
+      "val_mae": 7.8294
+    },
+    {
+      "epoch": 10,
+      "train_mae": 8.3071,
+      "val_mae": 6.9718
+    },
+    {
+      "epoch": 11,
+      "train_mae": 8.533,
+      "val_mae": 12.2131
+    },
+    {
+      "epoch": 12,
+      "train_mae": 8.3151,
+      "val_mae": 5.0457
+    },
+    {
+      "epoch": 13,
+      "train_mae": 7.9153,
+      "val_mae": 6.3813
+    },
+    {
+      "epoch": 14,
+      "train_mae": 7.7953,
+      "val_mae": 12.6807
+    },
+    {
+      "epoch": 15,
+      "train_mae": 7.4785,
+      "val_mae": 9.0462
+    },
+    {
+      "epoch": 16,
+      "train_mae": 8.0396,
+      "val_mae": 6.2097
+    },
+    {
+      "epoch": 17,
+      "train_mae": 6.6855,
+      "val_mae": 13.1613
+    },
+    {
+      "epoch": 18,
+      "train_mae": 7.2836,
+      "val_mae": 15.8468
+    },
+    {
+      "epoch": 19,
+      "train_mae": 8.6361,
+      "val_mae": 6.5958
+    },
+    {
+      "epoch": 20,
+      "train_mae": 7.2362,
+      "val_mae": 9.1442
+    }
+  ]
+}
