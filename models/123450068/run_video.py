@@ -33,7 +33,6 @@ class DatasetVideo(Dataset):
 
     def __getitem__(self, posisi):
         idx = self.indeks[posisi]
-
         gambar = np.array(self.X[idx], copy=True)
         gambar = torch.from_numpy(gambar)
         gambar = gambar.permute(0, 3, 1, 2).float() / 255.0
@@ -49,7 +48,6 @@ class DatasetVideo(Dataset):
             self.y[idx] / 255.0,
             dtype=torch.float32,
         )
-
         return gambar, target
 
 
@@ -60,11 +58,9 @@ class CNNEncoder(nn.Module):
             nn.Conv2d(30, 8, 3, padding=1),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
             nn.Conv2d(8, 16, 3, padding=1),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
             nn.Conv2d(16, 32, 3, padding=1),
             nn.ReLU(),
             nn.MaxPool2d(2),
@@ -74,17 +70,14 @@ class CNNEncoder(nn.Module):
         return self.net(x)
 
 
-
 class CNNDecoder(nn.Module):
     def __init__(self):
         super().__init__()
         self.net = nn.Sequential(
             nn.ConvTranspose2d(32, 16, 4, stride=2, padding=1),
             nn.ReLU(),
-
             nn.ConvTranspose2d(16, 8, 4, stride=2, padding=1),
             nn.ReLU(),
-
             nn.ConvTranspose2d(8, 30, 4, stride=2, padding=1),
             nn.Sigmoid(),
         )
@@ -93,13 +86,11 @@ class CNNDecoder(nn.Module):
         return self.net(z)
 
 
-
 class AutoencoderVideo(nn.Module):
     def __init__(self):
         super().__init__()
         self.encoder = CNNEncoder()
         self.decoder = CNNDecoder()
-
         self.regression = nn.Sequential(
             nn.Linear(32, 16),
             nn.ReLU(),
@@ -109,8 +100,6 @@ class AutoencoderVideo(nn.Module):
 
     def forward(self, x):
         batch, frame, channel, tinggi, lebar = x.shape
-
-        # Gabungkan 10 frame menjadi 30 channel
         x = x.reshape(batch, frame * channel, tinggi, lebar)
 
         z = self.encoder(x)
@@ -122,29 +111,22 @@ class AutoencoderVideo(nn.Module):
         rekonstruksi = rekonstruksi.reshape(
             batch, frame, channel, tinggi, lebar
         )
-
         return prediksi, rekonstruksi
 
 
 def hitung_metrik(y_asli, y_prediksi):
     error = y_asli - y_prediksi
-
     mae = float(np.mean(np.abs(error)))
     rmse = float(np.sqrt(np.mean(error ** 2)))
 
     ss_res = np.sum(error ** 2)
     ss_tot = np.sum((y_asli - np.mean(y_asli)) ** 2)
-
     r2 = float(1 - ss_res / ss_tot) if ss_tot > 0 else 0.0
 
-    return {
-        "mae": mae,
-        "rmse": rmse,
-        "r2": r2,
-    }
+    return {"mae": mae, "rmse": rmse, "r2": r2}
 
 
-def evaluasi(model, loader, device, criterion):
+def evaluasi(model, loader, device, criterion, bobot_rekonstruksi):
     model.eval()
     semua_prediksi = []
     semua_target = []
@@ -159,10 +141,9 @@ def evaluasi(model, loader, device, criterion):
 
             loss_reg = criterion(prediksi, target)
             loss_rek = criterion(rekonstruksi, gambar)
-            loss = loss_reg + BOBOT_REKONSTRUKSI * loss_rek
+            loss = loss_reg + bobot_rekonstruksi * loss_rek
 
             total_loss += loss.item() * len(target)
-
             semua_prediksi.extend(
                 (prediksi.cpu().numpy() * 255).tolist()
             )
@@ -174,106 +155,100 @@ def evaluasi(model, loader, device, criterion):
         np.asarray(semua_target),
         np.asarray(semua_prediksi),
     )
-
     return total_loss / len(loader.dataset), metrik
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--nama", type=str, default="baseline")
+    parser.add_argument("--lr", type=float, default=LEARNING_RATE)
+    parser.add_argument("--bobot", type=float, default=BOBOT_REKONSTRUKSI)
     args = parser.parse_args()
 
     seed = args.seed
+    nama = args.nama
+
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.set_num_threads(2)
 
     device = torch.device("cpu")
-
     print("Perangkat:", device)
     print("Seed:", seed)
+    print("Eksperimen:", nama)
+    print("Learning rate:", args.lr)
+    print("Bobot rekonstruksi:", args.bobot)
 
     split = np.load(FOLDER / "split_video.npz")
-
     train_data = DatasetVideo(split["train_idx"])
     val_data = DatasetVideo(split["val_idx"])
     test_data = DatasetVideo(split["test_idx"])
 
     train_loader = DataLoader(
-        train_data,
-        batch_size=BATCH_SIZE,
-        shuffle=True,
-        num_workers=0,
+        train_data, batch_size=BATCH_SIZE,
+        shuffle=True, num_workers=0
     )
-
     val_loader = DataLoader(
-        val_data,
-        batch_size=BATCH_SIZE,
-        shuffle=False,
-        num_workers=0,
+        val_data, batch_size=BATCH_SIZE,
+        shuffle=False, num_workers=0
     )
-
     test_loader = DataLoader(
-        test_data,
-        batch_size=BATCH_SIZE,
-        shuffle=False,
-        num_workers=0,
+        test_data, batch_size=BATCH_SIZE,
+        shuffle=False, num_workers=0
     )
 
     model = AutoencoderVideo().to(device)
-    optimizer = torch.optim.Adam(
-        model.parameters(),
-        lr=LEARNING_RATE,
-    )
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     criterion = nn.MSELoss()
 
     HASIL.mkdir(parents=True, exist_ok=True)
+    awalan = f"video_{nama}_seed_{seed}"
+    file_model = HASIL / f"{awalan}.pt"
+    file_metrik = HASIL / f"{awalan}_metrics.json"
 
-    file_model = HASIL / f"video_seed_{seed}.pt"
     loss_terbaik = float("inf")
+    metrik_val_terbaik = None
     patience = 0
 
     for epoch in range(EPOCHS):
         model.train()
         total_loss = 0.0
 
-        for nomor, (gambar, target) in enumerate(train_loader):
+        for gambar, target in train_loader:
             gambar = gambar.to(device)
             target = target.to(device)
 
             optimizer.zero_grad()
-
             prediksi, rekonstruksi = model(gambar)
 
             loss_reg = criterion(prediksi, target)
             loss_rek = criterion(rekonstruksi, gambar)
-
-            loss = loss_reg + BOBOT_REKONSTRUKSI * loss_rek
+            loss = loss_reg + args.bobot * loss_rek
 
             loss.backward()
             optimizer.step()
-
             total_loss += loss.item() * len(target)
 
         train_loss = total_loss / len(train_loader.dataset)
-
-        val_loss, metrik = evaluasi(
-            model, val_loader, device, criterion
+        val_loss, metrik_val = evaluasi(
+            model, val_loader, device, criterion, args.bobot
         )
 
         print(
             f"Epoch {epoch + 1}/{EPOCHS} | "
             f"Train Loss: {train_loss:.5f} | "
             f"Val Loss: {val_loss:.5f} | "
-            f"Val MAE: {metrik['val_mae']:.3f} | "
-            f"Val RMSE: {metrik['val_rmse']:.3f} | "
-            f"Val R2: {metrik['val_r2']:.4f}",
+            f"Val MAE: {metrik_val['mae']:.3f} | "
+            f"Val RMSE: {metrik_val['rmse']:.3f} | "
+            f"Val R2: {metrik_val['r2']:.4f}",
             flush=True,
         )
 
         if val_loss < loss_terbaik:
             loss_terbaik = val_loss
+            metrik_val_terbaik = metrik_val
             patience = 0
             torch.save(model.state_dict(), file_model)
         else:
@@ -288,16 +263,23 @@ def main():
     )
 
     _, metrik_test = evaluasi(
-        model, test_loader, device, criterion
+        model, test_loader, device, criterion, args.bobot
     )
 
-    HASIL.mkdir(parents=True, exist_ok=True)
-
-    file_metrik = HASIL / f"video_metrics_seed_{seed}.json"
+    hasil_akhir = {
+        "eksperimen": nama,
+        "seed": seed,
+        "learning_rate": args.lr,
+        "bobot_rekonstruksi": args.bobot,
+        "val": metrik_val_terbaik,
+        "test": metrik_test,
+    }
 
     with open(file_metrik, "w", encoding="utf-8") as f:
-        json.dump(metrik_test, f, indent=4)
+        json.dump(hasil_akhir, f, indent=4)
 
+    print("\nHASIL VALIDASI:")
+    print(json.dumps(metrik_val_terbaik, indent=4))
     print("\nHASIL TEST:")
     print(json.dumps(metrik_test, indent=4))
     print("Model:", file_model)
