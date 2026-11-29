@@ -51,9 +51,15 @@ bukan asumsi performa dari ImageNet.
 
 ## 5. Hyperparameter Search
 
-Dilakukan pada setiap arsitektur dengan
-jumlah percobaan dan anggaran optimasi sebanding.
-(Akan diisi setelah ablation study.)
+Dilakukan pada `mobilenet_v3_large` (`frozen`, `mlp`, `conv1d`, `seed=1`, `20` epoch, `batch_size=32`):
+
+| Varian | `lr` | `temporal_dim` | `dropout` | MAE (%) | RMSE (%) | R² |
+|---|---|---|---|---|---|---|
+| **Default** | **`1e-3`** | **128** | **0.2** | **4.62** | **6.16** | **0.965** |
+| Varian A | `5e-4` | 128 | 0.2 | 5.05 | 6.66 | 0.959 |
+| Varian B | `1e-3` | 256 | 0.1 | 4.90 | 6.75 | 0.958 |
+
+Konfigurasi default (`lr=1e-3`, `temporal_dim=128`, `dropout=0.2`) memberikan MAE terendah (`4.62%`) dan R² tertinggi (`0.965`), sehingga dipakai seragam untuk evaluasi 3-seed ketiga backbone.
 
 ## 6. Ablation Study
 
@@ -76,15 +82,17 @@ Konfigurasi dasar: MobileNetV3-Large, Conv1D temporal, seed 1, 20 epoch, batch 3
 - **Frozen vs Partial:** Membuka blok terakhir (`partial`, `features[-3:]`) menurunkan MAE dari `4.62%` menjadi `3.23%` (−30.1%) dan meningkatkan R² dari `0.965` menjadi `0.984`, namun durasi pelatihan jauh lebih lama (~130 menit vs ~10.7 menit) karena tidak dapat menggunakan *feature caching* pada CPU.
 - **Linear vs MLP Head:** `mlp` head (`4.62%`) mengungguli `linear` head (`5.75%`) dengan selisih `1.13%` MAE.
 
-## 7. Perbandingan Tiga Model (Seed 1, Simulasi, Conv1D)
+## 7. Perbandingan Tiga Model (3 Seed, Simulasi, Conv1D)
 
-| Model | MAE (%) | RMSE (%) | R² | Latensi (ms) | Epoch Terbaik | Durasi (s) |
+Konfigurasi seragam: `frozen`, `mlp`, `conv1d` (`temporal_dim=128`), `lr=1e-3`, `dropout=0.2`, `epochs=20`, `batch_size=32`, `img_size=128`.
+
+| Model | Seed 1 MAE | Seed 2 MAE | Seed 3 MAE | MAE Mean ± SD (%) | RMSE Mean (%) | R² Mean |
 |---|---|---|---|---|---|---|
-| **MobileNetV3-Large** 🏆 | **4.62** | **6.16** | **0.965** | **189** | 20 | 645 |
-| EfficientNet-B0 | 5.44 | 6.80 | 0.957 | 343 | 18 | 625 |
-| ResNet18 | 5.74 | 7.70 | 0.945 | 407 | 7 | 509 |
+| **ResNet18** | 5.74 | 4.53 | 3.75 | **4.67 ± 1.00** | **6.23** | **0.963** |
+| **MobileNetV3-Large** | 4.62 | 5.02 | 5.48 | **5.04 ± 0.43** | 6.67 | 0.959 |
+| **EfficientNet-B0** | 5.44 | 5.05 | 5.69 | **5.39 ± 0.32** | 6.95 | 0.955 |
 
-### Perbandingan dengan baseline dan avg-pool (lama)
+### Perbandingan dengan baseline dan avg-pool (Seed 1, lama)
 
 | Model | MAE (%) | R² | Catatan |
 |---|---|---|---|
@@ -99,18 +107,25 @@ Konfigurasi dasar: MobileNetV3-Large, Conv1D temporal, seed 1, 20 epoch, batch 3
 
 ## 8. Evaluasi Implementasi
 
-| Model | Param Total | Param Terlatih | ONNX Size (KB) | Latency (ms) |
-|---|---|---|---|---|
-| ResNet18 | 11,439,681 | 263,169 | (belum diukur) | 407 |
-| MobileNetV3-Large | 3,407,153 | 435,201 | 431.37 | 189 |
-| EfficientNet-B0 | 4,565,629 | 558,081 | (belum diukur) | 343 |
+| Model | Param Total | Param Terlatih | ONNX Graph (KB) | ONNX Total (.onnx + .data) | Latency Mean (ms, 3 seed) |
+|---|---|---|---|---|---|
+| ResNet18 | 11,439,681 | 263,169 | 129.92 | 44,794.17 KB (~43.7 MB) | 537.0 |
+| **MobileNetV3-Large** | **3,407,153** | 435,201 | 431.37 | **13,689.21 KB (~13.4 MB)** | 402.6 |
+| EfficientNet-B0 | 4,565,629 | 558,081 | 759.09 | 18,507.09 KB (~18.1 MB) | **304.6** |
+
+*Catatan: PyTorch ONNX exporter menyimpan bobot eksternal pada berkas `.onnx.data`, sehingga ukuran implementasi dihitung dari total `.onnx` + `.onnx.data`.*
 
 ## 9. Pemilihan Model Terbaik
 
-Model terpilih ditentukan berdasarkan
-validation MAE, kestabilan tiga seed,
-ukuran model, dan latensi pada laptop meja.
+Berdasarkan hasil pada sesi simulasi (`t17_20261104_111608`):
+- **ResNet18** memperoleh rata-rata MAE terbaik (`4.67 ± 1.00%`), namun memiliki variansi antar-seed tertinggi (`SD = 1.00%`), latensi paling lambat (`537.0 ms`), dan ukuran ONNX terbesar (`~43.7 MB`).
+- **MobileNetV3-Large** memberikan keseimbangan terbaik antara akurasi (`5.04 ± 0.43%` MAE, `R² = 0.959`), kestabilan, dan ukuran model terkecil (`~13.4 MB`).
+- **EfficientNet-B0** paling stabil antar-seed (`SD = 0.32%`) dan tercepat saat inferensi (`304.6 ms`).
+
+Kandidat utama untuk laptop meja adalah **MobileNetV3-Large** (atau **ResNet18** jika memprioritaskan MAE rata-rata terendah). Penetapan model final akan diverifikasi ulang menggunakan data kamera resmi (`data/`) dengan `src.common.evaluate` setelah data kamera tim tersedia.
 
 ## 10. Kesimpulan
 
-[Diisi setelah eksperimen selesai.]
+1. Mengganti temporal average pooling dengan **Temporal Conv1D (Opsi A)** di atas sekuens fitur `(B, 10, D)` menyelesaikan masalah prediksi kolaps dan meningkatkan `R²` dari negatif (`−0.14` s.d. `−0.02`) menjadi `0.955–0.963` serta menurunkan MAE dari `~28–30%` menjadi `4.67–5.39%`.
+2. Pada uji ablasi, `mlp` head (`4.62%` MAE) mengungguli `linear` head (`5.75%`), dan `partial` fine-tuning menurunkan MAE lebih lanjut ke `3.23%` namun memakan waktu ~130 menit di CPU.
+3. Dengan anggaran waktu CPU ≤20 menit/run, konfigurasi `frozen + conv1d + mlp` adalah pipeline utama yang konsisten, teruji 3 seed, dan siap dievaluasi pada data kamera resmi tim.
