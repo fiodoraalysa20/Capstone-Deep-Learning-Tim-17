@@ -1,8 +1,17 @@
+﻿"""Jalur CNN (123450051): Spatio-Temporal 3D-CNN untuk taksiran duty PWM kipas.
+
+Perintah resmi:
+    python models/123450051/run.py --seed 1 [--final]
+"""
+from __future__ import annotations
+
 import argparse
 import os
+import random
 import subprocess
 import sys
 import time
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -12,14 +21,22 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")
 from src.protokol import data
 
 
-class VideoKipasCNN3D(nn.Module):
-    """Arsitektur Spatio-Temporal 3D-CNN untuk urutan 10 frame citra kipas (B, 1, 10, 64, 64)."""
+def atur_seed(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
 
-    def __init__(self, fitur_primer_dim: int | None = None):
+
+class VideoKipasCNN3D(nn.Module):
+    """Spatio-Temporal 3D-CNN: (B, 10, 64, 64) -> (B, 1, 10, 64, 64) -> prediksi duty 0-100%."""
+
+    def __init__(self, fitur_2d_dim: int | None = None) -> None:
         super().__init__()
-        self.proyeksi_primer = (
-            nn.Linear(fitur_primer_dim, 10 * 16 * 16)
-            if fitur_primer_dim is not None
+        self.proyeksi_2d = (
+            nn.Linear(fitur_2d_dim, 10 * 16 * 16)
+            if fitur_2d_dim is not None
             else None
         )
         self.conv3d = nn.Sequential(
@@ -42,38 +59,41 @@ class VideoKipasCNN3D(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if x.ndim == 4:
-            # Masukan langsung urutan 10 frame citra: (B, 10, 64, 64) -> (B, 1, 10, 64, 64)
-            v = x.unsqueeze(1)
-        elif x.ndim == 2 and self.proyeksi_primer is not None:
-            v = self.proyeksi_primer(x).view(x.size(0), 1, 10, 16, 16)
+            v = x.unsqueeze(1)  # (B, 1, 10, 64, 64)
+        elif x.ndim == 2 and self.proyeksi_2d is not None:
+            v = self.proyeksi_2d(x).view(x.size(0), 1, 10, 16, 16)
         else:
-            raise ValueError(f"Bentuk masukan tidak didukung: {tuple(x.shape)}")
+            raise ValueError(f"Bentuk batch masukan tidak didukung: {tuple(x.shape)}")
         return self.head(self.conv3d(v)).squeeze(-1)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--seed", type=int, default=1, help="Seed acak eksperimen")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--final", action="store_true", help="evaluasi data uji sekali")
+    parser.add_argument("--final", action="store_true", help="Evaluasi data uji sekali pada sprint akhir")
     parser.add_argument("--perangkat", default="cpu laptop")
-    parser.add_argument("--sesi-dir", type=str, default=None, help="Opsional: folder sesi simulasi")
-    parser.add_argument("--tanpa-evaluate", action="store_true", help="Lewati penulisan metrics.json saat uji simulasi")
     args = parser.parse_args()
 
-    torch.manual_seed(args.seed)
-    np.random.seed(args.seed)
+    atur_seed(args.seed)
+    torch.set_num_threads(max(1, os.cpu_count() or 4))
     t0 = time.time()
 
-    X_train, y_train, X_val, y_val, X_test, y_test = data.muat(args.sesi_dir)
-    dim_primer = X_train.shape[1] if X_train.ndim == 2 else None
+    X_train, y_train, X_val, y_val, X_test, _ = data.muat()
+    dim_2d = X_train.shape[1] if X_train.ndim == 2 else None
 
-    model = VideoKipasCNN3D(fitur_primer_dim=dim_primer)
+    # Standardisasi murni dari statistik X_train (mencegah kebocoran data)
+    mu = float(np.mean(X_train))
+    sd = float(np.std(X_train)) + 1e-8
+    X_train_norm = (X_train.astype(np.float32) - mu) / sd
+    X_val_norm = (X_val.astype(np.float32) - mu) / sd
+
+    model = VideoKipasCNN3D(fitur_2d_dim=dim_2d)
     train_loader = DataLoader(
         TensorDataset(
-            torch.tensor(X_train, dtype=torch.float32),
+            torch.tensor(X_train_norm, dtype=torch.float32),
             torch.tensor(y_train, dtype=torch.float32),
         ),
         batch_size=args.batch_size,
@@ -84,53 +104,56 @@ def main() -> None:
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
 
     model.train()
-    for _ in range(args.epochs):
+    for ep in range(1, args.epochs + 1):
         for bx, by in train_loader:
             optimizer.zero_grad()
-            loss = criterion(model(bx), by)
+            pred = model(bx)
+            loss = criterion(pred, by)
             loss.backward()
             optimizer.step()
+        print(f'[Epoch {ep}/{args.epochs}] selesai ({time.time() - t0:.1f}s)', flush=True)
 
     model.eval()
     with torch.no_grad():
-        pred_val = model(torch.tensor(X_val, dtype=torch.float32)).numpy()
+        pred_val = model(torch.tensor(X_val_norm, dtype=torch.float32)).numpy()
         pred_test = None
         if args.final and X_test is not None:
-            pred_test = model(torch.tensor(X_test, dtype=torch.float32)).numpy()
+            X_test_norm = (X_test.astype(np.float32) - mu) / sd
+            pred_test = model(torch.tensor(X_test_norm, dtype=torch.float32)).numpy()
 
     assert pred_val.shape == y_val.shape, f"Ukuran keluaran {pred_val.shape} != {y_val.shape}"
 
     durasi = time.time() - t0
-    if not args.tanpa_evaluate:
-        folder_output = os.path.join("results", "123450051")
-        os.makedirs(folder_output, exist_ok=True)
-        file_pred = os.path.join(folder_output, "pred_val.npy")
-        np.save(file_pred, pred_val)
+    folder_output = os.path.join("results", "123450051")
+    os.makedirs(folder_output, exist_ok=True)
+    file_pred = os.path.join(folder_output, "pred_val.npy")
+    np.save(file_pred, pred_val)
 
-        cmd = [
-            sys.executable,
-            "-m",
-            "src.common.evaluate",
-            "--nim",
-            "123450051",
-            "--model",
-            "cnn",
-            "--seed",
-            str(args.seed),
-            "--pred-val",
-            file_pred,
-            "--durasi",
-            f"{durasi:.1f}",
-            "--perangkat",
-            args.perangkat,
-        ]
-        if pred_test is not None:
-            file_pred_test = os.path.join(folder_output, "pred_test.npy")
-            np.save(file_pred_test, pred_test)
-            cmd.extend(["--pred-test", file_pred_test])
+    cmd = [
+        sys.executable,
+        "-m",
+        "src.common.evaluate",
+        "--nim",
+        "123450051",
+        "--model",
+        "cnn",
+        "--seed",
+        str(args.seed),
+        "--pred-val",
+        file_pred,
+        "--durasi",
+        f"{durasi:.1f}",
+        "--perangkat",
+        args.perangkat,
+    ]
+    if pred_test is not None:
+        file_pred_test = os.path.join(folder_output, "pred_test.npy")
+        np.save(file_pred_test, pred_test)
+        cmd.extend(["--pred-test", file_pred_test])
 
-        subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True)
 
 
 if __name__ == "__main__":
     main()
+
