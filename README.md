@@ -63,6 +63,36 @@ perubahan hanya lewat *pull request* yang disetujui pembimbing.
    ditekan di aplikasi DSWorkbench.
 3. Perintah reproduksi tim (dinilai pada sprint terakhir): `python run_all.py`.
 
+### Reproduksi Eksperimen Tim
+
+Untuk mereproduksi eksperimen, lakukan langkah berikut:
+
+**1. Persiapan lingkungan**
+
+```bash
+pip install -r requirements.txt
+```
+
+**2. Menjalankan eksperimen model individu**
+
+```bash
+python models/<nim>/run.py --seed 1
+python models/<nim>/run.py --seed 2
+python models/<nim>/run.py --seed 3
+```
+
+Ganti `<nim>` dengan folder NIM anggota yang bersangkutan.
+
+**3. Menjalankan seluruh eksperimen tim**
+
+```bash
+python run_all.py
+```
+
+**4. Hasil eksperimen**
+
+Hasil evaluasi tersimpan di folder `results/`, sedangkan tabel perbandingan model tersedia di `reports/hasil_komparasi.md`.
+
 ## Yang dibakukan untuk semua tim
 
 - Split latih/validasi beku dari data latih dengan seed 2026 (`src/common/split.py`); data uji
