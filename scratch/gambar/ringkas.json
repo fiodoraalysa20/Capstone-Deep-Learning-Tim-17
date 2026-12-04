@@ -1,0 +1,22 @@
+{
+  "model": {
+    "Penebak rata-rata": 27.9,
+    "AE (penyandi beku)": 24.8,
+    "Non-DL (4 fitur)": 19.3,
+    "RNN (CNN-LSTM)": 14.4,
+    "CNN (10 bingkai)": 14.4,
+    "TL (MobileNetV3-S)": 12.4
+  },
+  "bingkai": [
+    {
+      "no": "18",
+      "duty": 0,
+      "sebelum": 32
+    },
+    {
+      "no": "4",
+      "duty": 0,
+      "sebelum": 160
+    }
+  ]
+}
