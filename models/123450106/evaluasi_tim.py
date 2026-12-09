@@ -23,7 +23,7 @@ def atur_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    torch.set_num_threads(min(4, max(1, os.cpu_count() or 4)))
+    torch.set_num_threads(min(8, max(1, os.cpu_count() or 4)))
 
 
 def validasi_video_4d(X: np.ndarray, nama: str) -> None:
@@ -194,9 +194,9 @@ def latih_konfigurasi(
     rnn_type: str = "gru",
     hidden_dim: int = 64,
     task_mode: str = "regresi",
-    epochs: int = 20,
+    epochs: int = 15,
     batch_size: int = 32,
-    lr: float = 1e-3,
+    lr: float = 2e-3,
     weight_decay: float = 1e-4,
     dropout: float = 0.2,
     pakai_scheduler: bool = True,

@@ -52,20 +52,19 @@ class VideoKipasRNN(nn.Module):
 
         in_ch = 2 if input_mode == "diff" else 1
         self.cnn = nn.Sequential(
-            nn.Conv2d(in_ch, 16, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(16),
+            nn.Conv2d(in_ch, 12, kernel_size=3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(12),
+            nn.ReLU(),
+            nn.Conv2d(12, 24, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(24),
             nn.ReLU(),
             nn.MaxPool2d(2, 2),
-            nn.Conv2d(16, 32, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(32),
-            nn.ReLU(),
-            nn.MaxPool2d(2, 2),
-            nn.Conv2d(32, 64, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(64),
+            nn.Conv2d(24, 48, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(48),
             nn.ReLU(),
             nn.AdaptiveAvgPool2d((2, 2)),
             nn.Flatten(),
-            nn.Linear(256, 64),
+            nn.Linear(192, 64),
             nn.LayerNorm(64),
             nn.ReLU(),
         )

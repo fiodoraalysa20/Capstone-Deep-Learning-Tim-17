@@ -1,0 +1,226 @@
+{
+  "n_train": 981,
+  "n_val": 208,
+  "non_dl": {
+    "N0_energi_saja": {
+      "val_mae_s0": 24.396,
+      "val_rmse_s0": 29.5057,
+      "val_r2_s0": 0.1654,
+      "n_val": 208,
+      "val_mae_s1_tanpa_sisa": 22.092,
+      "n_val_tanpa_sisa": 182,
+      "val_mae_sisa_putar": 40.5241,
+      "n_sisa_putar": 26,
+      "mae_per_duty": {
+        "0": 43.9256,
+        "32": 33.8428,
+        "64": 25.1043,
+        "96": 13.5731,
+        "128": 5.2525,
+        "160": 7.2573,
+        "192": 20.1299,
+        "224": 32.2951,
+        "255": 42.954
+      }
+    },
+    "N1_fitur4_tekstur": {
+      "val_mae_s0": 19.477,
+      "val_rmse_s0": 23.7376,
+      "val_r2_s0": 0.4598,
+      "n_val": 208,
+      "val_mae_s1_tanpa_sisa": 18.4206,
+      "n_val_tanpa_sisa": 182,
+      "val_mae_sisa_putar": 26.8723,
+      "n_sisa_putar": 26,
+      "mae_per_duty": {
+        "0": 25.919,
+        "32": 21.1263,
+        "64": 21.1441,
+        "96": 12.9782,
+        "128": 15.0699,
+        "160": 7.8652,
+        "192": 14.4987,
+        "224": 29.0353,
+        "255": 31.0273
+      }
+    },
+    "baseline_rata_latih": {
+      "val_mae_s0": 27.4447,
+      "val_rmse_s0": 32.3527,
+      "val_r2_s0": -0.0035,
+      "n_val": 208,
+      "val_mae_s1_tanpa_sisa": 23.9891,
+      "n_val_tanpa_sisa": 182,
+      "val_mae_sisa_putar": 51.6344,
+      "n_sisa_putar": 26,
+      "mae_per_duty": {
+        "0": 51.6344,
+        "32": 39.0854,
+        "64": 26.5363,
+        "96": 13.9873,
+        "128": 1.4383,
+        "160": 11.1107,
+        "192": 23.6597,
+        "224": 36.2088,
+        "255": 48.3656
+      }
+    }
+  },
+  "varian": {
+    "A0_sprint1_gru32_raw_5ep": {
+      "deskripsi": "Baseline Sprint 1 (raw 1-ch, GRU h=32, 5 epoch, lr=1e-3, tanpa scheduler/best-ckpt)",
+      "task_mode": "regresi",
+      "metrik": {
+        "val_mae_s0": 36.4934,
+        "val_rmse_s0": 44.8527,
+        "val_r2_s0": -0.9287,
+        "n_val": 208,
+        "val_mae_s1_tanpa_sisa": 40.339,
+        "n_val_tanpa_sisa": 182,
+        "val_mae_sisa_putar": 9.5744,
+        "n_sisa_putar": 26,
+        "mae_per_duty": {
+          "0": 7.7835,
+          "32": 7.4647,
+          "64": 6.9156,
+          "96": 19.4638,
+          "128": 32.0124,
+          "160": 44.5628,
+          "192": 57.1098,
+          "224": 69.6629,
+          "255": 81.8253
+        }
+      },
+      "n_parameter": 36213,
+      "epoch_terbaik": 5,
+      "durasi_latih_s": 63.09,
+      "latensi_ms": 7.65
+    },
+    "A1_raw_gru64_15ep": {
+      "deskripsi": "Regresi, input raw 1-ch (tanpa beda-frame), GRU h=64, 15 epoch, AdamW + CosineAnnealing",
+      "task_mode": "regresi",
+      "metrik": {
+        "val_mae_s0": 12.6783,
+        "val_rmse_s0": 16.6482,
+        "val_r2_s0": 0.7343,
+        "n_val": 208,
+        "val_mae_s1_tanpa_sisa": 12.6979,
+        "n_val_tanpa_sisa": 182,
+        "val_mae_sisa_putar": 12.5409,
+        "n_sisa_putar": 26,
+        "mae_per_duty": {
+          "0": 10.2548,
+          "32": 8.2083,
+          "64": 8.592,
+          "96": 10.3554,
+          "128": 17.8457,
+          "160": 12.5862,
+          "192": 11.3403,
+          "224": 10.7254,
+          "255": 22.8525
+        }
+      },
+      "n_parameter": 52789,
+      "epoch_terbaik": 10,
+      "durasi_latih_s": 163.26,
+      "latensi_ms": 5.95
+    },
+    "A2_diff_lstm64_15ep": {
+      "deskripsi": "Regresi, input diff 2-ch (frame+beda-frame), LSTM h=64, 15 epoch, AdamW + CosineAnnealing",
+      "task_mode": "regresi",
+      "metrik": {
+        "val_mae_s0": 9.4693,
+        "val_rmse_s0": 13.6103,
+        "val_r2_s0": 0.8224,
+        "n_val": 208,
+        "val_mae_s1_tanpa_sisa": 9.2849,
+        "n_val_tanpa_sisa": 182,
+        "val_mae_sisa_putar": 10.76,
+        "n_sisa_putar": 26,
+        "mae_per_duty": {
+          "0": 8.7473,
+          "32": 7.6449,
+          "64": 4.5407,
+          "96": 4.8912,
+          "128": 13.1198,
+          "160": 11.0626,
+          "192": 13.5582,
+          "224": 3.2358,
+          "255": 15.2448
+        }
+      },
+      "n_parameter": 61217,
+      "epoch_terbaik": 14,
+      "durasi_latih_s": 164.7,
+      "latensi_ms": 6.85
+    },
+    "T0_diff_gru64_regresi": {
+      "deskripsi": "T0 Final Regresi: input diff 2-ch, GRU h=64, 15 epoch, AdamW + CosineAnnealing",
+      "task_mode": "regresi",
+      "metrik": {
+        "val_mae_s0": 9.1583,
+        "val_rmse_s0": 13.4881,
+        "val_r2_s0": 0.8256,
+        "n_val": 208,
+        "val_mae_s1_tanpa_sisa": 9.0564,
+        "n_val_tanpa_sisa": 182,
+        "val_mae_sisa_putar": 9.8718,
+        "n_sisa_putar": 26,
+        "mae_per_duty": {
+          "0": 8.2004,
+          "32": 7.6303,
+          "64": 4.9314,
+          "96": 4.9277,
+          "128": 10.7592,
+          "160": 10.4997,
+          "192": 15.4122,
+          "224": 2.8111,
+          "255": 14.3532
+        }
+      },
+      "n_parameter": 52897,
+      "epoch_terbaik": 14,
+      "durasi_latih_s": 166.68,
+      "latensi_ms": 8.44
+    },
+    "T1_diff_gru64_klasifikasi": {
+      "deskripsi": "T1 Klasifikasi 9 taraf duty: input diff 2-ch, GRU h=64, 15 epoch, CrossEntropy",
+      "task_mode": "klasifikasi",
+      "metrik": {
+        "val_mae_s0": 9.7002,
+        "val_rmse_s0": 15.8984,
+        "val_r2_s0": 0.7577,
+        "n_val": 208,
+        "val_mae_s1_tanpa_sisa": 9.638,
+        "n_val_tanpa_sisa": 182,
+        "val_mae_sisa_putar": 10.1357,
+        "n_sisa_putar": 26,
+        "mae_per_duty": {
+          "0": 8.2353,
+          "32": 5.8562,
+          "64": 3.6909,
+          "96": 0.5456,
+          "128": 12.521,
+          "160": 17.6961,
+          "192": 19.1176,
+          "224": 12.1755,
+          "255": 1.2353
+        },
+        "val_acc": 0.5048,
+        "val_macro_f1": 0.4461,
+        "kebingungan_224_vs_255": {
+          "n_224": 21,
+          "224_tebak_224": 0,
+          "224_tebak_255": 20,
+          "n_255": 20,
+          "255_tebak_255": 19,
+          "255_tebak_224": 0
+        }
+      },
+      "n_parameter": 53161,
+      "epoch_terbaik": 13,
+      "durasi_latih_s": 168.71,
+      "latensi_ms": 7.38
+    }
+  }
+}

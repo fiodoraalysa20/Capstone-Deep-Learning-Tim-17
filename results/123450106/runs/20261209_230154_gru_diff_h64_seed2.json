@@ -1,0 +1,130 @@
+{
+  "timestamp": "2026-12-09T23:01:54",
+  "seed": 2,
+  "input_mode": "diff",
+  "rnn_type": "gru",
+  "hidden_dim": 64,
+  "epochs": 15,
+  "batch_size": 32,
+  "lr": 0.002,
+  "weight_decay": 0.0001,
+  "dropout": 0.2,
+  "perangkat": "cpu laptop",
+  "durasi_total_detik": 226.1,
+  "metrics_resmi": {
+    "metrik": {
+      "val_rmse": 13.736723,
+      "val_mae": 9.596975,
+      "val_r2": 0.819098
+    },
+    "seed": 2,
+    "data_hash": "baec64797a59464e66d488b7b73d5b8f",
+    "perangkat": "cpu laptop",
+    "model": "rnn",
+    "n_val": 208,
+    "n_test": 0,
+    "durasi_detik": 226.1
+  },
+  "metrik_rinci": {
+    "val_mae_s0": 9.597,
+    "val_rmse_s0": 13.7367,
+    "val_r2_s0": 0.8191,
+    "n_val": 208,
+    "val_mae_s1_tanpa_sisa": 9.4071,
+    "n_val_tanpa_sisa": 182,
+    "val_mae_sisa_putar": 10.9264,
+    "n_sisa_putar": 26,
+    "mae_per_duty": {
+      "0": 9.1079,
+      "32": 8.6667,
+      "64": 5.3693,
+      "96": 4.2325,
+      "128": 10.6853,
+      "160": 11.0844,
+      "192": 13.7986,
+      "224": 4.5046,
+      "255": 16.9961
+    }
+  },
+  "n_parameter": 52897,
+  "epoch_terbaik": 14,
+  "durasi_latih_s": 176.07,
+  "latensi_ms": 7.63,
+  "riwayat": [
+    {
+      "epoch": 1,
+      "train_loss": 49.3487,
+      "val_mae": 44.9562
+    },
+    {
+      "epoch": 2,
+      "train_loss": 42.647,
+      "val_mae": 37.5355
+    },
+    {
+      "epoch": 3,
+      "train_loss": 33.4407,
+      "val_mae": 27.1074
+    },
+    {
+      "epoch": 4,
+      "train_loss": 25.5356,
+      "val_mae": 19.6139
+    },
+    {
+      "epoch": 5,
+      "train_loss": 20.0218,
+      "val_mae": 15.9511
+    },
+    {
+      "epoch": 6,
+      "train_loss": 17.3221,
+      "val_mae": 14.1821
+    },
+    {
+      "epoch": 7,
+      "train_loss": 16.4079,
+      "val_mae": 13.9656
+    },
+    {
+      "epoch": 8,
+      "train_loss": 14.5799,
+      "val_mae": 13.1145
+    },
+    {
+      "epoch": 9,
+      "train_loss": 13.1626,
+      "val_mae": 12.0281
+    },
+    {
+      "epoch": 10,
+      "train_loss": 12.7055,
+      "val_mae": 10.4363
+    },
+    {
+      "epoch": 11,
+      "train_loss": 12.4697,
+      "val_mae": 10.8521
+    },
+    {
+      "epoch": 12,
+      "train_loss": 12.2602,
+      "val_mae": 10.049
+    },
+    {
+      "epoch": 13,
+      "train_loss": 11.8252,
+      "val_mae": 10.1147
+    },
+    {
+      "epoch": 14,
+      "train_loss": 11.6799,
+      "val_mae": 9.597
+    },
+    {
+      "epoch": 15,
+      "train_loss": 11.7941,
+      "val_mae": 9.5993
+    }
+  ]
+}
