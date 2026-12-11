@@ -23,3 +23,4 @@
 
 ## 4. Peran sebagai Batas Bawah (*Baseline*) Tim
 - Angka rerata 3 *seed* **`val_mae = 14.889473 ± 0.226321` % duty** (`val_rmse = 18.957148 ± 0.231738`, `val_r2 = 0.655439 ± 0.008418`) ditetapkan sebagai tolok ukur batas bawah resmi Sprint 2 bagi seluruh jalur *deep learning* (CNN, TL, RNN, AE) pada split validasi yang sama (`n_val = 208`).
+- Tabel komparasi lintas jalur lengkap telah diperbarui pada `reports/hasil_komparasi.md` dan `reports/individu/123450051.md`.
