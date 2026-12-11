@@ -1,0 +1,105 @@
+{
+  "ablation_1_regresi_vs_klasifikasi": {
+    "T0_regresi": {
+      "mae": 17.929276,
+      "rmse": 22.666607,
+      "r2": 0.507451,
+      "durasi_detik": 444.4
+    },
+    "T1_klasifikasi": {
+      "mae": 15.708899,
+      "rmse": 21.895845,
+      "r2": 0.540379,
+      "akurasi": 0.322115,
+      "f1_macro": 0.251537,
+      "kebingungan_224_vs_255": {
+        "true_224_pred_224": 0,
+        "true_224_pred_255": 21,
+        "true_255_pred_224": 0,
+        "true_255_pred_255": 17,
+        "total_true_224": 21,
+        "total_true_255": 20
+      },
+      "durasi_detik": 385.6
+    }
+  },
+  "ablation_2_putaran_sisa": {
+    "n_val_s0": 208,
+    "n_klip_putaran_sisa": 8,
+    "n_val_s1": 200,
+    "ambang_gerak_diam": 0.460687,
+    "S0_semua_klip": {
+      "mae": 17.929276,
+      "rmse": 22.666607,
+      "r2": 0.507451
+    },
+    "S1_tanpa_putaran_sisa": {
+      "mae": 18.433825,
+      "rmse": 23.08139,
+      "r2": 0.457436
+    }
+  },
+  "konfigurasi_akhir_3_seed": {
+    "per_seed": [
+      {
+        "seed": 1,
+        "s0": {
+          "mae": 17.929276,
+          "rmse": 22.666607,
+          "r2": 0.507451
+        },
+        "s1": {
+          "mae": 18.433825,
+          "rmse": 23.08139,
+          "r2": 0.457436
+        },
+        "mae_duty_255": 2.690169,
+        "pred_duty_255_mean": 97.3098,
+        "durasi_detik": 444.4
+      },
+      {
+        "seed": 2,
+        "s0": {
+          "mae": 15.693405,
+          "rmse": 19.89448,
+          "r2": 0.620561
+        },
+        "s1": {
+          "mae": 16.058016,
+          "rmse": 20.238918,
+          "r2": 0.582841
+        },
+        "mae_duty_255": 37.045841,
+        "pred_duty_255_mean": 62.9542,
+        "durasi_detik": 375.8
+      },
+      {
+        "seed": 3,
+        "s0": {
+          "mae": 30.501423,
+          "rmse": 36.111736,
+          "r2": -0.250182
+        },
+        "s1": {
+          "mae": 31.658516,
+          "rmse": 36.825294,
+          "r2": -0.381082
+        },
+        "mae_duty_255": 60.457733,
+        "pred_duty_255_mean": 39.5423,
+        "durasi_detik": 383.2
+      }
+    ],
+    "s0_mae_mean": 21.374701,
+    "s0_mae_std": 7.982642,
+    "s0_rmse_mean": 26.224274,
+    "s0_rmse_std": 8.674249,
+    "s0_r2_mean": 0.29261,
+    "s0_r2_std": 0.473462,
+    "s1_mae_mean": 22.050119,
+    "s1_mae_std": 8.40548,
+    "mae_duty_255_mean": 33.397914,
+    "mae_duty_255_std": 29.056039,
+    "pred_duty_255_mean": 66.6021
+  }
+}
