@@ -1,29 +1,35 @@
 ﻿# Catatan Model — Jalur CNN (123450051)
 
-## 1. Arsitektur & Hiperparameter
-- **Model:** `VideoKipasCNN3D` (Spatio-Temporal 3D-CNN)
-  - Masukan utama berupa tensor urutan 10 frame citra ROI kipas grayscale `(B, 10, 64, 64)` $\rightarrow$ `(B, 1, 10, 64, 64)`.
-  - Tiga blok konvolusi 3D: `Conv3d(1→16, k=3×3×3)` + `MaxPool3d(1×2×2)` $\rightarrow$ `Conv3d(16→32, k=3×3×3)` + `MaxPool3d(2×2×2)` $\rightarrow$ `Conv3d(32→64, k=3×3×3)` + `AdaptiveAvgPool3d((1, 1, 1))`.
-  - Kepala regresi: `Linear(64, 32)` + `ReLU` + `Linear(32, 1)` untuk memprediksi persentase *duty cycle* kipas (`0–100%`).
-  - Dilengkapi adaptor opsional `proyeksi_2d` bila skrip dijalankan pada lingkungan tanpa berkas citra `data/kamera/`.
+## 1. Penyempurnaan Komponen Sprint 2
+- **Arsitektur (`VideoKipasCNN3D` v2):**
+  - Menambahkan lapisan `nn.BatchNorm3d` pada ketiga blok konvolusi 3D (`1→16`, `16→32`, `32→64`, kernel `3×3×3`) serta `nn.Dropout(0.2)` sebelum lapisan keluaran untuk menstabilkan distribusi aktivasi spatio-temporal dari temuan Sprint 1.
+  - Masukan berupa tensor urutan 10 frame citra ROI kipas grayscale `64×64` `(B, 10, 64, 64)` $\rightarrow$ `(B, 1, 10, 64, 64)` dari `data/kamera/` (`n_val = 208` pada sesi terbaru).
 - **Pelatihan & Praproses:**
-  - Normalisasi standardisasi piksel (`mean`, `std`) dihitung murni dari `X_train` untuk mencegah kebocoran data.
-  - *Loss function*: `nn.L1Loss()` (selaras dengan metrik evaluasi utama MAE).
-  - *Optimizer*: `Adam(lr=1e-3)`, `batch_size=16`, `epochs=5`, perangkat `cpu laptop`.
+  - Normalisasi standardisasi piksel (`mean`, `std`) dihitung murni dari `X_train` tanpa kebocoran data.
+  - *Optimizer*: `Adam(lr=1e-3)`, `batch_size=16`, `epochs=10`, perangkat `cpu laptop`.
 
-## 2. Alasan Desain & Alternatif yang Ditolak
-- **Pemilihan 3D-CNN:** Konvolusi 3D menangkap perubahan intensitas spasial dan pergeseran fase bilah kipas antar-frame secara bersamaan.
-- **Alternatif Ditolak:** Meratakan citra mentah menjadi MLP atau menggunakan 2D-CNN tanpa dimensi temporal ditolak karena menghilangkan informasi urutan gerak antar-frame.
+## 2. Ablation Study Sprint 2 (`seed = 1`)
 
-## 3. Hasil Eksperimen Aktual (`results/123450051/metrics.json`)
-- **Perintah Eksekusi:** `python models/123450051/run.py --seed 1 --epochs 5 --batch-size 16`
-- **Dataset Aktif:** `data_hash = eb790c5fb3d49a3537b2b9220ba8dbc8` (`n_val = 296` sekuens video dari folder primer `data/kamera/`).
-- **Metrik Validasi (`seed = 1`):**
-  - `val_mae`: **9.540162** (% duty)
-  - `val_rmse`: **27.352758** (% duty)
-  - `val_r2`: **-0.138492**
-  - `durasi_detik`: **292.9** detik (`cpu laptop`)
+### Ablation 1: Regresi Duty (`T0`) vs Klasifikasi 9 Taraf PWM (`T1`)
+| Varian | Deskripsi | val_mae (% duty) | val_rmse | val_r2 | Akurasi / F1-macro | Kebingungan 224 vs 255 |
+|---|---|---|---|---|---|---|
+| **T0 (Pemenang)** | Regresi kontinu (`L1Loss`) | 17.929276 | 22.666607 | 0.507451 | — | — (kontinu) |
+| **T1** | Klasifikasi 9 kelas (`CrossEntropyLoss`) | 15.708899 | 21.895845 | 0.540379 | 32.21% / 0.2515 | 21/21 sampel `224` terprediksi `255` (0 tepat); 17/20 sampel `255` tepat |
 
-## 4. Rencana Sprint 2 (Backlog)
-1. Menjalankan evaluasi multi-seed (`seed 1`, `seed 2`, dan `seed 3`) dengan `epochs=10` pada akselerator GPU/Colab untuk menekan `val_rmse` dan menghitung simpangan baku antar-*seed*.
-2. Melakukan *ablation study* penambahan `BatchNorm3d` dan analisis galat pada variasi taraf pencahayaan lampu (`128` vs `255`).
+**Kesimpulan satu kalimat:** Regresi kontinu (`T0`) dipertahankan sebagai konfigurasi akhir sesuai kontrak tugas karena pada laju 10 fps klasifikasi diskrit (`T1`) mengalami *aliasing* visual total antara taraf PWM `224` dan `255` (seluruh 21 klip `224` salah diklasifikasikan sebagai `255`).
+
+### Ablation 2: Evaluasi Semua Klip Validasi (`S0`) vs Tanpa Putaran Sisa (`S1`)
+| Varian | Deskripsi | Jumlah Klip (`n_val`) | val_mae (% duty) | val_rmse | val_r2 |
+|---|---|---|---|---|---|
+| **S0** | Semua klip validasi (termasuk 8 klip `duty=0` berputar sisa) | 208 | 17.929276 | 22.666607 | 0.507451 |
+| **S1** | Tanpa klip `duty=0` berputar sisa (`ambang_gerak = 0.460687`) | 200 | 18.433825 | 23.081390 | 0.457436 |
+
+**Kesimpulan satu kalimat:** Menyaring 8 klip `duty=0` yang masih berputar sisa karena inersia (`S1`) sedikit menaikkan `val_mae` sebesar `+0.50` poin dibanding `S0` karena proporsi sampel putaran tinggi (*aliasing*) pada himpunan validasi meningkat.
+
+## 3. Evaluasi Konfigurasi Akhir Multi-Seed (`seed = 1, 2, 3`, tanpa `--final`)
+| Seed | S0 val_mae | S0 val_rmse | S0 val_r2 | S1 val_mae | MAE khusus `duty 255` | Rerata Prediksi `duty 255` (%) | Durasi (s) |
+|---|---|---|---|---|---|---|---|
+| `seed 1` | 17.929276 | 22.666607 | 0.507451 | 18.433825 | 2.690169 | 97.3098 | 444.4 |
+| `seed 2` | 15.693405 | 19.894480 | 0.620561 | 16.058016 | 37.045841 | 62.9542 | 375.8 |
+| `seed 3` | 30.501423 | 36.111736 | -0.250182 | 31.658516 | 60.457733 | 39.5423 | 383.2 |
+| **Rerata ± SD** | **21.374701 ± 7.982642** | **26.224274 ± 8.674249** | **0.292610 ± 0.473462** | **22.050119 ± 8.405480** | **33.397914 ± 29.056039** | **66.6021** | — |
