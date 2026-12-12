@@ -63,6 +63,9 @@ Konfigurasi default (`lr=1e-3`, `temporal_dim=128`, `dropout=0.2`) memberikan MA
 
 ## 6. Ablation Study
 
+> Hasil ablation pada bagian ini berasal dari sesi simulasi Sprint 1; hasil ini hanya
+> riwayat/pengembangan komponen dan tidak menggantikan ablation pada data kamera Sprint 2 di §11.
+
 1. **Ablation 1:** Frozen backbone vs partial fine-tuning (unfreeze blok terakhir).
 2. **Ablation 2:** Linear head vs MLP head (128 + Dropout 0.2).
 
@@ -128,4 +131,65 @@ Kandidat utama untuk laptop meja adalah **MobileNetV3-Large** (atau **ResNet18**
 
 1. Mengganti temporal average pooling dengan **Temporal Conv1D (Opsi A)** di atas sekuens fitur `(B, 10, D)` menyelesaikan masalah prediksi kolaps dan meningkatkan `R²` dari negatif (`−0.14` s.d. `−0.02`) menjadi `0.955–0.963` serta menurunkan MAE dari `~28–30%` menjadi `4.67–5.39%`.
 2. Pada uji ablasi, `mlp` head (`4.62%` MAE) mengungguli `linear` head (`5.75%`), dan `partial` fine-tuning menurunkan MAE lebih lanjut ke `3.23%` namun memakan waktu ~130 menit di CPU.
-3. Dengan anggaran waktu CPU ≤20 menit/run, konfigurasi `frozen + conv1d + mlp` adalah pipeline utama yang konsisten, teruji 3 seed, dan siap dievaluasi pada data kamera resmi tim.
+3. Hasil §2–§10 berasal dari simulasi Sprint 1; validasi pada kamera Sprint 2 dan keterbatasan hash dibahas terpisah di §11.
+
+## 11. Sprint 2 — Verifikasi pada Data Sprint 1
+
+> **STATUS: WIP — belum memenuhi DoD A dan belum menjadi hasil final.** Berkas mentah lokal
+> cocok dengan hash acuan `ac4b9ac3fc7d10f3063967af0dcc35b4`, tetapi loader yang menghasilkan
+> angka di bawah belum mengikuti seluruh protokol Sprint 1: loader ini membuang 1 detik dan
+> memakai grup per baris kondisi, sedangkan acuan Sprint 1 memakai jendela detik 2–5 dan split
+> per ulangan. Semua angka bagian ini bersifat sementara dan harus dihitung ulang setelah loader
+> diselaraskan. Data uji tidak dievaluasi.
+
+Run berikut memakai sesi kamera yang sudah ada di manifest tim (`data/sesi-20261120-095538`),
+tanpa pengambilan data ulang. Konfigurasi: MobileNetV3-Large pretrained, `frozen`,
+Temporal Conv1D-128, MLP, `lr=1e-3`, dropout `0.2`, 20 epoch, batch 32.
+
+### Konfigurasi akhir — 3 seed, S0 dan S1
+
+S0 mencakup semua klip validasi. S1 mengecualikan klip duty 0 dengan putaran sisa sesuai flag
+yang diturunkan dari kunci aktuator (PWM sebelumnya ≥64); 26 klip dikeluarkan pada tiap seed.
+S1 dihitung ulang dari prediksi validasi yang telah tersimpan, tanpa melatih ulang model.
+
+| Seed | S0 MAE (%) | S0 RMSE (%) | S0 R² | S1 MAE (%) | S1 RMSE (%) | S1 R² |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 8.6229 | 12.6295 | 0.8471 | 8.4621 | 12.4921 | 0.8020 |
+| 2 | 8.7825 | 12.8223 | 0.8424 | 8.5969 | 12.6706 | 0.7963 |
+| 3 | 8.8822 | 13.2146 | 0.8326 | 8.4801 | 12.6906 | 0.7957 |
+| **Rerata ± SD sampel** | **8.7625 ± 0.1308** | **12.8888 ± 0.2982** | **0.8407 ± 0.0074** | **8.5131 ± 0.0732** | **12.6178 ± 0.1093** | **0.7980 ± 0.0035** |
+
+**Kesimpulan:** S1 menurunkan MAE rerata `0.2495` poin dibanding S0; S0 tetap dilaporkan
+sebagai metrik seluruh validasi. Pemilihan lintas-model belum dilakukan karena hash antar-anggota
+belum sama.
+
+### Ablation regresi (T0) vs klasifikasi taraf (T1), seed 1
+
+T1 memakai sembilan taraf PWM (`0, 32, 64, 96, 128, 160, 192, 224, 255`) dan classifier
+di atas fitur MobileNetV3-Large yang sama. Metrik regresi ekuivalen T1 diperoleh dengan
+mengubah prediksi kelas kembali ke duty persen.
+
+| Varian | Akurasi | F1-macro | MAE (%) | RMSE (%) | R² |
+|---|---:|---:|---:|---:|---:|
+| T0 — regresi duty | — | — | 8.6229 | 12.6295 | 0.8471 |
+| T1 — klasifikasi 9 taraf | 0.4375 | 0.4298 | 10.3337 | 16.1857 | 0.7488 |
+
+Kebingungan taraf tinggi T1: dari 21 sampel duty 224, 4 diprediksi 224 dan 14 diprediksi
+255; dari 20 sampel duty 255, 13 diprediksi 255 dan 4 diprediksi 224.
+
+**Kesimpulan:** T0 menghasilkan MAE lebih rendah daripada T1 pada seed 1 (`8.6229` vs
+`10.3337`); T1 juga masih menunjukkan kebingungan 224↔255. T0 dipertahankan sebagai kandidat,
+bukan dinyatakan pemenang lintas-model.
+
+### Integritas data, ONNX, dan batas berlaku
+
+- Loader menemukan 981 klip latih, 208 validasi, dan 201 uji dari sesi yang tersedia.
+- Hash hasil hitung setelah daftar path MANIFEST diselaraskan dengan MANIFEST Sprint 1:
+  `ac4b9ac3fc7d10f3063967af0dcc35b4`. Hash ini membuktikan kesamaan daftar/berkas mentah,
+  bukan kesamaan praproses atau split.
+- `results/123450103/metrics.json` menyimpan prediksi validasi seed 3 (`n_val=208`,
+  `n_test=0`); karena mismatch protokol di atas, metriknya belum menjadi hasil final DoD A.
+  Tidak ada inferensi data uji dan tidak ada `--final`.
+- Ekspor ONNX MobileNet tervalidasi sebelumnya; ukuran `.onnx` + `.data` sekitar 13.37 MB.
+  Latensi yang tercatat seed 3 (`8732.21 ms`) menyimpang jauh dari seed 2 (`243.36 ms`), jadi
+  perlu diverifikasi sebelum dipakai memilih B-min.
