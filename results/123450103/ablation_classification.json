@@ -1,0 +1,32 @@
+{
+  "varian": "T1_klasifikasi_9_taraf",
+  "seed": 1,
+  "backbone": "mobilenet_v3_large",
+  "train_mode": "frozen",
+  "temporal_type": "conv1d",
+  "head": "mlp_9_kelas",
+  "epochs": 20,
+  "batch_size": 32,
+  "lr": 0.001,
+  "best_epoch": 2,
+  "data_hash": "ac4b9ac3fc7d10f3063967af0dcc35b4",
+  "n_train": 981,
+  "n_val": 208,
+  "n_test": 0,
+  "accuracy": 0.4375,
+  "macro_f1": 0.429763,
+  "val_regression_metrics": {
+    "rmse": 16.185655,
+    "mae": 10.333711,
+    "r2": 0.748848
+  },
+  "confusion_224_255": {
+    "n_224": 21,
+    "true_224_pred_224": 4,
+    "true_224_pred_255": 14,
+    "n_255": 20,
+    "true_255_pred_224": 4,
+    "true_255_pred_255": 13
+  },
+  "durasi_detik": 951.06
+}

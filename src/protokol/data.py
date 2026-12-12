@@ -16,7 +16,22 @@ import pandas as pd
 from src.common import manifest, split
 
 TUGAS = "regresi"
-DATA_DIR = manifest.AKAR / "data"
+
+
+def _direktori_data() -> Path:
+    akar_data = manifest.AKAR / "data"
+    if (akar_data / "kamera").is_dir():
+        return akar_data
+
+    sesi = manifest.baca().get("sesi")
+    if isinstance(sesi, str) and sesi and Path(sesi).name == sesi:
+        direktori_sesi = akar_data / sesi
+        if (direktori_sesi / "kamera").is_dir() and (direktori_sesi / "aktuator.csv").is_file():
+            return direktori_sesi
+    return akar_data
+
+
+DATA_DIR = _direktori_data()
 
 FPS = 10
 PANJANG_URUTAN = 10             # 10 frame = 1 detik

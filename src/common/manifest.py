@@ -28,13 +28,33 @@ def baca() -> dict:
     return m
 
 
+def _jalur_data(nama: str, m: dict) -> Path:
+    jalur = AKAR / nama
+    if jalur.is_file():
+        return jalur
+
+    sesi = m.get("sesi")
+    relatif = Path(nama)
+    if (
+        isinstance(sesi, str)
+        and sesi
+        and Path(sesi).name == sesi
+        and relatif.parts
+        and relatif.parts[0] == "data"
+        and ".." not in relatif.parts
+    ):
+        jalur_sesi = AKAR / "data" / sesi / Path(*relatif.parts[1:])
+        if jalur_sesi.is_file():
+            return jalur_sesi
+
+    raise FileNotFoundError(f"berkas data {nama} tidak ada; unduh dari {m.get('sumber', '?')}")
+
+
 def data_hash(tambahan: bytes = b"") -> str:
     m = baca()
     h = hashlib.sha256()
     for nama in sorted(m["berkas"]):
-        p = AKAR / nama
-        if not p.exists():
-            raise FileNotFoundError(f"berkas data {nama} tidak ada; unduh dari {m.get('sumber', '?')}")
+        p = _jalur_data(nama, m)
         h.update(nama.encode("utf-8"))
         with p.open("rb") as f:
             for potongan in iter(lambda: f.read(1 << 20), b""):

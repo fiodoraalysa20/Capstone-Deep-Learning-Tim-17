@@ -115,7 +115,7 @@ def _ukur_onnx_kb(model: nn.Module, contoh: np.ndarray, out_onnx: Path) -> float
             str(out_onnx),
             input_names=["video_10_frame"],
             output_names=["duty_persen"],
-            opset_version=17,
+            opset_version=18,
         )
         return round(out_onnx.stat().st_size / 1024.0, 2)
     except Exception as exc:
@@ -263,6 +263,11 @@ def _simpan_histori(
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
+
     tl_mod = _muat_modul_model()
 
     ap = argparse.ArgumentParser()

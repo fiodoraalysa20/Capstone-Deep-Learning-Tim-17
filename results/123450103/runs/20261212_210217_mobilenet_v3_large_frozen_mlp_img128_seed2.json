@@ -1,0 +1,137 @@
+{
+  "timestamp": "2026-12-12T21:02:17",
+  "mode_evaluasi": "resmi",
+  "sumber_data": "C:\\Users\\ginda fajar\\workbench-workspace\\deep-learning\\Capstone-Deep-Learning-Tim-17\\data\\sesi-20261120-095538",
+  "perangkat": "cpu laptop",
+  "metrik": {
+    "val_rmse": 12.822326,
+    "val_mae": 8.782543,
+    "val_r2": 0.84238
+  },
+  "n_train": 981,
+  "n_val": 208,
+  "n_test": 0,
+  "nim": "123450103",
+  "jalur": "tl",
+  "seed": 2,
+  "backbone": "mobilenet_v3_large",
+  "train_mode": "frozen",
+  "temporal_type": "conv1d",
+  "temporal_dim": 128,
+  "head": "mlp",
+  "img_size": 128,
+  "epochs": 20,
+  "batch_size": 32,
+  "lr": 0.001,
+  "weight_decay": 0.0,
+  "dropout": 0.2,
+  "parameter_total": 3407153,
+  "parameter_terlatih": 435201,
+  "latensi_ms": 243.36,
+  "onnx_kb": null,
+  "durasi_detik": 411.93,
+  "epoch_terbaik": 14,
+  "val_mae_terbaik": 8.782543,
+  "riwayat": [
+    {
+      "epoch": 1,
+      "train_mae": 48.5974,
+      "val_mae": 41.9194
+    },
+    {
+      "epoch": 2,
+      "train_mae": 32.762,
+      "val_mae": 15.9414
+    },
+    {
+      "epoch": 3,
+      "train_mae": 15.4498,
+      "val_mae": 11.757
+    },
+    {
+      "epoch": 4,
+      "train_mae": 12.6656,
+      "val_mae": 10.1892
+    },
+    {
+      "epoch": 5,
+      "train_mae": 11.3739,
+      "val_mae": 10.8608
+    },
+    {
+      "epoch": 6,
+      "train_mae": 11.6184,
+      "val_mae": 10.9183
+    },
+    {
+      "epoch": 7,
+      "train_mae": 10.8447,
+      "val_mae": 9.7192
+    },
+    {
+      "epoch": 8,
+      "train_mae": 10.2228,
+      "val_mae": 12.5074
+    },
+    {
+      "epoch": 9,
+      "train_mae": 9.9381,
+      "val_mae": 10.7513
+    },
+    {
+      "epoch": 10,
+      "train_mae": 10.1647,
+      "val_mae": 10.3526
+    },
+    {
+      "epoch": 11,
+      "train_mae": 10.2078,
+      "val_mae": 10.433
+    },
+    {
+      "epoch": 12,
+      "train_mae": 9.5436,
+      "val_mae": 9.6419
+    },
+    {
+      "epoch": 13,
+      "train_mae": 10.1028,
+      "val_mae": 10.6433
+    },
+    {
+      "epoch": 14,
+      "train_mae": 9.5281,
+      "val_mae": 8.7825
+    },
+    {
+      "epoch": 15,
+      "train_mae": 9.5537,
+      "val_mae": 9.3499
+    },
+    {
+      "epoch": 16,
+      "train_mae": 9.3248,
+      "val_mae": 11.0311
+    },
+    {
+      "epoch": 17,
+      "train_mae": 9.0808,
+      "val_mae": 9.4495
+    },
+    {
+      "epoch": 18,
+      "train_mae": 9.1024,
+      "val_mae": 9.9043
+    },
+    {
+      "epoch": 19,
+      "train_mae": 8.9936,
+      "val_mae": 9.427
+    },
+    {
+      "epoch": 20,
+      "train_mae": 9.3607,
+      "val_mae": 9.7131
+    }
+  ]
+}
