@@ -1,8 +1,10 @@
 
 from pathlib import Path
-import json
 import random
 import argparse
+import subprocess
+import sys
+import time
 
 import numpy as np
 import torch
@@ -13,7 +15,7 @@ from torch.utils.data import Dataset, DataLoader
 
 AKAR = Path(__file__).resolve().parents[2]
 FOLDER = AKAR / "data" / "processed"
-HASIL = AKAR / "results" / "123450068"
+HASIL = AKAR / "results" / "123450068" / "ae_video"
 
 BATCH_SIZE = 4
 EPOCHS = 5
@@ -184,7 +186,6 @@ def main():
     split = np.load(FOLDER / "split_video.npz")
     train_data = DatasetVideo(split["train_idx"])
     val_data = DatasetVideo(split["val_idx"])
-    test_data = DatasetVideo(split["test_idx"])
 
     train_loader = DataLoader(
         train_data, batch_size=BATCH_SIZE,
@@ -192,10 +193,6 @@ def main():
     )
     val_loader = DataLoader(
         val_data, batch_size=BATCH_SIZE,
-        shuffle=False, num_workers=0
-    )
-    test_loader = DataLoader(
-        test_data, batch_size=BATCH_SIZE,
         shuffle=False, num_workers=0
     )
 
@@ -258,33 +255,48 @@ def main():
             print("Early stopping.")
             break
 
-    model.load_state_dict(
+        model.load_state_dict(
         torch.load(file_model, map_location=device, weights_only=True)
     )
 
-    _, metrik_test = evaluasi(
-        model, test_loader, device, criterion, args.bobot
-    )
+    # Ambil prediksi validasi dari model terbaik
+    model.eval()
+    semua_prediksi = []
 
-    hasil_akhir = {
-        "eksperimen": nama,
-        "seed": seed,
-        "learning_rate": args.lr,
-        "bobot_rekonstruksi": args.bobot,
-        "val": metrik_val_terbaik,
-        "test": metrik_test,
-    }
+    with torch.no_grad():
+        for gambar, _ in val_loader:
+            gambar = gambar.to(device)
+            prediksi, _ = model(gambar)
+            semua_prediksi.extend(
+                (prediksi.cpu().numpy().reshape(-1) * 100.0).tolist()
+            )
 
-    with open(file_metrik, "w", encoding="utf-8") as f:
-        json.dump(hasil_akhir, f, indent=4)
+    pred_val = np.asarray(semua_prediksi, dtype=np.float32)
 
-    print("\nHASIL VALIDASI:")
-    print(json.dumps(metrik_val_terbaik, indent=4))
-    print("\nHASIL TEST:")
-    print(json.dumps(metrik_test, indent=4))
+    HASIL.mkdir(parents=True, exist_ok=True)
+    file_pred = HASIL / f"pred_val_seed_{seed}.npy"
+    file_metrik = HASIL / f"metrics_seed_{seed}.json"
+
+    np.save(file_pred, pred_val)
+
+    perintah = [
+        sys.executable, "-m", "src.common.evaluate",
+        "--nim", "123450068",
+        "--model", "ae_video",
+        "--seed", str(seed),
+        "--pred-val", str(file_pred),
+        "--out", str(file_metrik),
+        "--perangkat", "cpu",
+    ]
+
+    subprocess.run(perintah, check=True, cwd=AKAR)
+
     print("Model:", file_model)
-    print("Metrik:", file_metrik)
+    print("Prediksi validasi:", file_pred)
+    print("Metrik resmi:", file_metrik)
 
 
+if __name__ == "__main__":
+    main()                                      
 if __name__ == "__main__":
     main()

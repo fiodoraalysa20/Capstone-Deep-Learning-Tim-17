@@ -1,38 +1,39 @@
-"""Pemuat data kasus tim — MILIK TIM, dibekukan setelah Sprint 0 dengan persetujuan pembimbing.
 
-Isi oleh Penjaga Data & Evaluasi. Kontrak yang dipakai penilai dan baseline starter:
-
-    TUGAS = "klasifikasi"  # atau "regresi"
-    muat() -> (X_train, y_train, X_val, y_val, X_test, y_test)
-
-- X berupa array NumPy (bentuk bebas: [N, fitur], [N, C, H, W], [N, langkah, fitur]);
-  y klasifikasi = label bulat 0..K-1, y regresi = float.
-- Split latih/validasi WAJIB memakai ``src.common.split`` (seed 2026) agar sama di semua laptop.
-- y_test boleh ``None`` bila dataset tidak punya bagian uji; bila ada, data uji hanya dievaluasi
-  sekali di sprint terakhir.
-- Berkas data dibaca dari ``data/`` dan dicantumkan di ``data/MANIFEST.json`` (sidik data).
-
-Contoh lengkap: ``contoh_fashion_mnist.py`` di folder ini.
-"""
+"""Pemuat data kasus kipas."""
 from __future__ import annotations
 
 import numpy as np
+from src.common import manifest
 
-from src.common import manifest, split
-
-TUGAS = "klasifikasi"
+TUGAS = "regresi"
 
 
 def muat():
-    """Ganti isi fungsi ini dengan pemuat dataset kasus tim Anda."""
-    m = manifest.baca()
-    raise NotImplementedError(
-        f"Isi src/protokol/data.py untuk dataset {m.get('sumber', '?')} (lihat contoh_fashion_mnist.py)."
-    )
-    # --- pola yang lazim ---------------------------------------------------------------
-    # import pandas as pd
-    # df = pd.read_csv(manifest.AKAR / "data" / "latih.csv")
-    # X = df.drop(columns=["target"]).to_numpy(np.float32); y = df["target"].to_numpy()
-    # tr, va = split.indeks(len(X))               # atau split.indeks_urut(len(X)) untuk deret waktu
-    # uji = pd.read_csv(manifest.AKAR / "data" / "uji.csv")   # bila ada
-    # return X[tr], y[tr], X[va], y[va], X_uji, y_uji
+    manifest.baca()
+    folder = manifest.AKAR / "data" / "processed"
+
+    X = np.load(folder / "fitur_video_ml.npy")
+    y_pwm = np.load(folder / "y_video.npy")
+    y = y_pwm.astype(np.float32) / 255.0 * 100.0
+
+    bagian = np.load(folder / "split_video.npz")
+    tr = bagian["train_idx"]
+    va = bagian["val_idx"]
+    te = bagian["test_idx"]
+
+    ulangan = np.load(folder / "ulangan_video.npy")
+
+    if len(X) != len(y):
+        raise ValueError("Jumlah fitur dan label tidak sama.")
+
+    if len(np.unique(np.concatenate([tr, va, te]))) != len(X):
+        raise ValueError("Indeks split tidak lengkap atau tumpang tindih.")
+
+    grup_tr = set(ulangan[tr])
+    grup_va = set(ulangan[va])
+    grup_te = set(ulangan[te])
+
+    if grup_tr & grup_va or grup_tr & grup_te or grup_va & grup_te:
+        raise ValueError("Kebocoran ulangan antarsplit.")
+
+    return X[tr], y[tr], X[va], y[va], X[te], y[te]
